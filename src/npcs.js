@@ -3,16 +3,12 @@
 // People. Only the six marked with `quest` can be talked to;
 // the progress bar fills as you meet each of them.
 //
-// ✏️  WRITE DIALOGUE in the `lines` arrays below. Each entry is
-//     one box of text. Options:
-//       'Plain text'                    → spoken by the character
-//       '*Stage direction*'             → shown in italics
-//       { who: 'Name', text: '...' }    → a different speaker
-//       '{time}' inside any line        → replaced with the clock time
+// ✏️  DIALOGUE lives in src/dialogue.js, one conversation per
+//     learning goal.
 // ─────────────────────────────────────────────────────────────
 
-// Order of the icons in the progress bar
-const QUEST_ORDER = ['peasant', 'makers', 'server', 'guest', 'child', 'rapper'];
+// Order of the icons in the progress bar: learning goals 1–6
+const QUEST_ORDER = ['child', 'server', 'rapper', 'peasant', 'guest', 'makers'];
 
 const HAIR = {
   brown: ['#3b2318', '#5a3826'], blonde: ['#d9a441', '#f0c870'], auburn: ['#8a3a1e', '#b25a30'],
@@ -79,7 +75,7 @@ function createNpcs() {
         patches: '#8a6a48', flatcap: '#4a4038', trousers: '#5a4a3a', shoe: '#2a1e16', chops: true,
       }),
       x: 136, y: 280, dir: 'right', canTurn: true,
-      lines: ['…'],
+      lines: DIALOGUE.peasant,
     }),
 
     // ── 2. Patek & Philippe stand by the glass case (talked to together, see GROUPS) ──
@@ -95,13 +91,13 @@ function createNpcs() {
       }),
       x: 56, y: 64, dir: 'right', speed: 26, canTurn: true,
       path: [[56, 64], [344, 64], [344, 176], [56, 176]], pi: 1,
-      lines: ['…'],
+      lines: DIALOGUE.server,
     }),
 
     // ── 4. A guest at dinner (centre of the far side of the table) ──
     seated('north', 2, lady('guest', 'emerald', 'auburn', { earrings: true }), {
       quest: 'guest', name: 'Dinner Guest', talkX: SEAT_X(2), talkY: 78, range: 18,
-      lines: ['…'],
+      lines: DIALOGUE.guest,
     }),
 
     // ── 5. An aristocratic child ──
@@ -113,7 +109,7 @@ function createNpcs() {
         bow: '#3d6fd0', bowDark: '#2a4fa0',
       }),
       x: 330, y: 122, dir: 'left', canTurn: true, iconY: 5, bubbleY: 26,
-      lines: ['…'],
+      lines: DIALOGUE.child,
     }),
 
     // ── 6. The rapper, standing in the time warp ──
@@ -124,7 +120,7 @@ function createNpcs() {
         watch: true, shades: true, trousers: '#2e4f86', shoe: '#f4f4f4',
       }),
       x: WARP.x, y: WARP.y + 10, dir: 'down', canTurn: true,
-      lines: ['…'],
+      lines: DIALOGUE.rapper,
     }),
 
     // ── Other dinner guests (scenery only, no dialogue) ──
@@ -150,10 +146,7 @@ function createGroups(npcs) {
     {
       quest: 'makers', name: 'Patek & Philippe', members: [patek, philippe], iconLook: PATEK,
       x: 141, y: 222, tagX: 141, tagY: 184, range: 24,
-      lines: [
-        { who: 'Antoine Norbert de Patek', text: '…' },
-        { who: 'Adrien Philippe', text: '…' },
-      ],
+      lines: DIALOGUE.makers,
     },
   ];
 }

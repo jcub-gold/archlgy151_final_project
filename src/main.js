@@ -95,14 +95,17 @@ function faceToward(n) {
 }
 
 function openDialog(it) {
-  dialog = { it, i: 0, chars: 0, ...prep(it.lines[0]) };
+  dialog = { it, i: 0, chars: 0, page: 0, ...prep(it.lines[0]) };
   it.talked = true;
   if (it.canTurn) faceToward(it);
   if (it.members) it.members.forEach(faceToward);
 }
 
 function advanceDialog() {
-  if (dialog.chars < dialog.text.length) { dialog.chars = dialog.text.length; return; }
+  const pages = dialogPages();
+  const pageLen = pages[dialog.page].join(' ').length;
+  if (dialog.chars < pageLen) { dialog.chars = pageLen; return; }
+  if (dialog.page < pages.length - 1) { dialog.page++; dialog.chars = 0; return; }
   dialog.i++;
   if (dialog.i >= dialog.it.lines.length) {
     const it = dialog.it;
@@ -111,7 +114,7 @@ function advanceDialog() {
     dialog = null;
     return;
   }
-  Object.assign(dialog, prep(dialog.it.lines[dialog.i]), { chars: 0 });
+  Object.assign(dialog, prep(dialog.it.lines[dialog.i]), { chars: 0, page: 0 });
 }
 
 // A line is either a string or { who, text }.
@@ -386,23 +389,45 @@ function wrap(text, maxW) {
   return lines;
 }
 
-function drawDialog(t) {
+// Long lines are split into pages of DIALOG_ROWS rows; E / Space turns the page.
+const DIALOG_ROWS = 4;
+
+function dialogBox() {
   const W = VIEW_W * Z, H = VIEW_H * Z;
   const bw = Math.min(W - 16 * Z, 290 * Z), bh = 46 * Z;
-  const x = Math.round((W - bw) / 2), y = H - bh - 7 * Z;
+  return { x: Math.round((W - bw) / 2), y: H - bh - 7 * Z, bw, bh };
+}
+
+function dialogFont(italic) {
+  return `${italic ? 'italic ' : ''}${Math.round(Z * 6.2)}px ${FONT}`;
+}
+
+function dialogPages() {
+  sg.font = dialogFont(dialog.italic);
+  const rows = wrap(dialog.text, dialogBox().bw - Z * 20);
+  const pages = [];
+  for (let i = 0; i < rows.length; i += DIALOG_ROWS) pages.push(rows.slice(i, i + DIALOG_ROWS));
+  if (dialog.page >= pages.length) dialog.page = pages.length - 1; // window resized mid-line
+  return pages;
+}
+
+function drawDialog(t) {
+  const { x, y, bw, bh } = dialogBox();
   pixelBox(x, y, bw, bh, '#f4e6c8');
   sg.strokeStyle = '#c9973a';
   sg.lineWidth = Z;
   sg.strokeRect(x + Z * 2.5, y + Z * 2.5, bw - Z * 5, bh - Z * 5);
 
-  const { italic, text } = dialog;
-  const shown = text.slice(0, Math.floor(dialog.chars));
-  sg.font = `${italic ? 'italic ' : ''}${Math.round(Z * 6.2)}px ${FONT}`;
+  const { italic } = dialog;
+  const page = dialogPages()[dialog.page];
+  const pageText = page.join(' ');
+  const shown = pageText.slice(0, Math.floor(dialog.chars));
+  sg.font = dialogFont(italic);
   sg.fillStyle = italic ? '#7a5a40' : '#3a2016';
   sg.textAlign = 'left';
   sg.textBaseline = 'top';
   let count = 0;
-  wrap(text, bw - Z * 20).forEach((ln, i) => {
+  page.forEach((ln, i) => {
     sg.fillText(shown.slice(count, count + ln.length), x + Z * 10, y + Z * 10 + i * Z * 8.5);
     count += ln.length + 1;
   });
@@ -411,7 +436,7 @@ function drawDialog(t) {
   sg.font = `600 ${Math.round(Z * 5.5)}px ${FONT}`;
   drawTag(name, x + Z * 8 + (sg.measureText(name).width + Z * 8) / 2, y + Z * 3, false);
 
-  if (dialog.chars >= text.length && Math.floor(t * 2.5) % 2 === 0) {
+  if (dialog.chars >= pageText.length && Math.floor(t * 2.5) % 2 === 0) {
     sg.fillStyle = '#a5741c';
     const ax = x + bw - Z * 12, ay = y + bh - Z * 10;
     sg.beginPath();
@@ -502,7 +527,10 @@ function frame(now) {
   if (!dialog) npcs.forEach(n => updateNpc(n, dt));
   updateCamera(dt, t < 0.1);
   nearest = started && !dialog ? findNearest() : null;
-  if (dialog) dialog.chars = Math.min(dialog.text.length, dialog.chars + dt * 50);
+  if (dialog) {
+    const pageLen = dialogPages()[dialog.page].join(' ').length;
+    dialog.chars = Math.min(pageLen, dialog.chars + dt * 50);
+  }
 
   renderWorld(t);
   sg.imageSmoothingEnabled = false;
