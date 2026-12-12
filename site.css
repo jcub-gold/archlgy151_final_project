@@ -256,7 +256,7 @@ sup { font-size: 0.6em; line-height: 0; }
 
 .film video {
   width: 100%;
-  aspect-ratio: 568 / 320;
+  aspect-ratio: 16 / 9;
   background: #000;
 }
 .film figcaption {
