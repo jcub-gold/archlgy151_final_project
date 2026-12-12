@@ -1,14 +1,24 @@
 'use strict';
 // ─────────────────────────────────────────────────────────────
-// People. Only the six marked with `quest` can be talked to;
-// the progress bar fills as you meet each of them.
+// People. Only the six marked with `quest` can be talked to, one
+// at a time, in QUEST_ORDER: the one with the thought bubble is next.
+// The progress bar fills as each conversation is finished.
 //
 // ✏️  DIALOGUE lives in src/dialogue.js, one conversation per
 //     learning goal.
 // ─────────────────────────────────────────────────────────────
 
-// Order of the icons in the progress bar: learning goals 1–6
-const QUEST_ORDER = ['child', 'server', 'rapper', 'peasant', 'guest', 'makers'];
+// The order the Countess meets everyone (also the progress bar order).
+//   peasant (4 Standpoint)  → opens the front door
+//   rapper  (3 Time)        → tells her about the future
+//   server  (2 Connection)
+//   child   (1 Ontology)    → walks to her seat beside the guest
+//   guest   (5 Experience)
+//   makers  (6 Making-with)
+const QUEST_ORDER = ['peasant', 'rapper', 'server', 'child', 'guest', 'makers'];
+
+// The empty armchair at the east end of the table, where the child sits.
+const CHILD_SEAT = { x: TX + TW + 12, y: TY + 31 };
 
 const HAIR = {
   brown: ['#3b2318', '#5a3826'], blonde: ['#d9a441', '#f0c870'], auburn: ['#8a3a1e', '#b25a30'],
@@ -94,9 +104,11 @@ function createNpcs() {
       lines: DIALOGUE.server,
     }),
 
-    // ── 4. A guest at dinner (centre of the far side of the table) ──
-    seated('north', 2, lady('guest', 'emerald', 'auburn', { earrings: true }), {
-      quest: 'guest', name: 'Dinner Guest', talkX: SEAT_X(2), talkY: 78, range: 18,
+    // ── 4. A guest at dinner (far side of the table, next to the child's armchair) ──
+    // Talk to her from behind her chair or from the end of the table.
+    seated('north', 4, lady('guest', 'emerald', 'auburn', { earrings: true }), {
+      quest: 'guest', name: 'Dinner Guest', range: 20,
+      talkSpots: [[SEAT_X(4), 78], [TX + TW + 12, 98]],
       lines: DIALOGUE.guest,
     }),
 
@@ -127,7 +139,7 @@ function createNpcs() {
     seated('north', 0, lady('g1', 'sapphire', 'brown')),
     seated('north', 1, gent('g2', 'brown', { chops: true })),
     seated('north', 3, gent('g3', 'gray', { beard: true })),
-    seated('north', 4, lady('g4', 'lavender', 'blonde')),
+    seated('north', 2, lady('g4', 'lavender', 'blonde')),
     seated('south', 0, gent('g5', 'chestnut', { stache: true })),
     seated('south', 1, lady('g6', 'amber', 'brown')),
     seated('south', 2, gent('g7', 'black', {

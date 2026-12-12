@@ -468,10 +468,16 @@ function paintChandelier(P) {
   }
 }
 
+// A thought bubble: a little cloud with a trail of puffs below it.
 function paintBubble(P) {
-  P.rect(1, 0, 7, 5, WHITE); P.rect(0, 1, 9, 3, WHITE);
-  P.px(3, 5, WHITE); P.px(2, 6, WHITE);
-  P.px(2, 2, EYE); P.px(4, 2, EYE); P.px(6, 2, EYE);
+  P.rect(2, 0, 3, 1, WHITE); P.rect(6, 0, 3, 1, WHITE);
+  P.rect(1, 1, 9, 1, WHITE);
+  P.rect(0, 2, 11, 3, WHITE);
+  P.rect(1, 5, 9, 1, WHITE);
+  P.rect(3, 6, 2, 1, WHITE); P.rect(7, 6, 2, 1, WHITE);
+  P.px(3, 3, EYE); P.px(5, 3, EYE); P.px(7, 3, EYE);
+  P.rect(4, 8, 2, 2, WHITE);
+  P.px(3, 11, WHITE);
 }
 
 const SPR = {
@@ -485,7 +491,7 @@ const SPR = {
   vitrine: makeSprite(24, 22, paintVitrine),
   lamp: makeSprite(8, 34, paintLamp),
   chandelier: makeSprite(40, 22, paintChandelier),
-  bubble: makeSprite(9, 7, paintBubble),
+  bubble: makeSprite(11, 12, paintBubble),
 };
 
 // ── Placed objects (depth-sorted by sortY = their bottom edge) ──
