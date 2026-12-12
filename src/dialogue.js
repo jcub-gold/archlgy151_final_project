@@ -109,7 +109,7 @@ const DIALOGUE = {
     "Time got personal, readable at a glance. Except now the old and the new swapped places. Phones tell the time for everybody, and the mechanical watch is the old object carrying the status.",
     C("Phones?"),
     "Long story. Next question: they say yours is the first wristwatch ever made. True?",
-    C("As I told the man at my door, I'm skeptical of that. Breguet made one for Caroline Murat, the Queen of Naples, back in 1810."),
+    C("As I told the man at my door, I'm skeptical of that. Breguet was commissioned to make one for Caroline Murat, the Queen of Naples, back in 1810."),
     "Right. And Patek claims the first Swiss one in 1868, and Cartier claims the first men's in 1904. Even Patek's own catalogue only says yours 'may be considered one of the first modern wristwatches.'",
     C("So each 'first' is defined by whoever benefits from it."),
     "Pretty much. Read every claim skeptically. Your turn.",
