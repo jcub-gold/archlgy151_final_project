@@ -2,8 +2,7 @@
 
 html, body {
   height: 100%;
-  background: #140c10;
-  background-image: radial-gradient(circle at 50% 40%, #2a1820 0%, #140c10 70%);
+  background: #17110f; /* matches the dark band on the main site */
   overflow: hidden;
   font-family: "Pixelify Sans", "Courier New", monospace;
 }
@@ -19,7 +18,7 @@ body {
   position: relative;
   padding: 6px;
   background: linear-gradient(135deg, #f7dc7a 0%, #b8862b 30%, #f3d27a 55%, #8a5a12 100%);
-  box-shadow: 0 0 0 2px #3a220c, 0 18px 50px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 0 0 2px #3a220c;
 }
 
 #screen {

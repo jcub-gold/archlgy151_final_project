@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Koscowicz Watch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="game.css">
+</head>
+<body>
+  <div id="frame">
+    <canvas id="screen"></canvas>
+    <div id="title">
+      <h1>The Koscowicz Watch</h1>
+      <p class="start">Click or press Enter to begin</p>
+      <p class="controls">Arrow keys / WASD to walk &nbsp;·&nbsp; E or Space to talk</p>
+    </div>
+  </div>
+
+  <!-- Load order matters: helpers → art → room → characters → game loop -->
+  <script src="src/engine.js"></script>
+  <script src="src/sprites.js"></script>
+  <script src="src/room.js"></script>
+  <script src="src/dialogue.js"></script>
+  <script src="src/npcs.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>

@@ -17,8 +17,8 @@ let Z = 3; // device pixels per game pixel
 
 function resize() {
   const dpr = window.devicePixelRatio || 1;
-  const availW = (window.innerWidth - 40) * dpr;
-  const availH = (window.innerHeight - 40) * dpr;
+  const availW = (window.innerWidth - 12) * dpr;
+  const availH = (window.innerHeight - 12) * dpr;
   Z = Math.max(1, Math.floor(Math.min(availW / VIEW_W, availH / VIEW_H)));
   screen.width = VIEW_W * Z;
   screen.height = VIEW_H * Z;

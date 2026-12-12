@@ -3,28 +3,217 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Koscowicz Watch</title>
+  <title>An Experience Through Time</title>
+  <meta name="description" content="The first ever modern wristwatch: Patek Philippe No. 27 368, made in Geneva in 1868 and sold to Countess Koscowicz.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css">
 </head>
 <body>
-  <div id="frame">
-    <canvas id="screen"></canvas>
-    <div id="title">
-      <h1>The Koscowicz Watch</h1>
-      <p class="start">Press Enter to begin</p>
-      <p class="controls">Arrow keys / WASD to walk &nbsp;·&nbsp; E or Space to talk</p>
-    </div>
-  </div>
 
-  <!-- Load order matters: helpers → art → room → characters → game loop -->
-  <script src="src/engine.js"></script>
-  <script src="src/sprites.js"></script>
-  <script src="src/room.js"></script>
-  <script src="src/dialogue.js"></script>
-  <script src="src/npcs.js"></script>
-  <script src="src/main.js"></script>
+  <!-- ───────────── Header ───────────── -->
+  <header class="hero">
+    <nav class="hero-nav" aria-label="Sections">
+      <span class="hero-mark">ARCHLGY 151</span>
+      <ul>
+        <li><a href="#object">The Artifact</a></li>
+        <li><a href="#film">The Film</a></li>
+        <li><a href="#party">The Party</a></li>
+        <li><a href="#learned">What We Learned</a></li>
+        <li><a href="#sources">Sources</a></li>
+      </ul>
+    </nav>
+
+    <div class="hero-body">
+      <p class="hero-date">Genève, 1868</p>
+      <h1>
+        <span class="hero-title">An Experience Through Time</span>
+        <span class="hero-sub">The First Ever Modern Wristwatch</span>
+      </h1>
+    </div>
+
+    <!-- Decorative dial: 60 minute ticks, drawn by the script at the bottom -->
+    <svg class="hero-dial" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+
+    <div class="hero-foot">
+      <span>Patek, Philippe &amp; C<sup>ie</sup> · No. 27 368</span>
+      <a href="#object" class="hero-scroll">Scroll</a>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ───────────── I. The Object ───────────── -->
+    <section id="object" class="section section--white">
+      <div class="wrap">
+        <p class="kicker"><span>I</span>The Artifact</p>
+
+        <div class="catalogue">
+          <div class="catalogue-text">
+            <h2 class="catalogue-title">Patek Philippe No.&nbsp;27&nbsp;368</h2>
+            <p class="catalogue-intro">A lady’s gold bracelet watch, made in Geneva in 1868 and sold to Countess Koscowicz in 1876. Earlier bracelet watches were jewellery with a watch attached. This one was built first as a timepiece for the wrist, and the bracelet came second.</p>
+
+            <dl class="specs">
+              <div><dt>Maker</dt><dd>Patek, Philippe &amp; C<sup>ie</sup>, Geneva</dd></div>
+              <div><dt>Made</dt><dd>1868</dd></div>
+              <div><dt>Case</dt><dd>Rectangular yellow gold, hunter type, hinged back. The cover is black enamel set with rose-cut diamonds.</dd></div>
+              <div><dt>Dial</dt><dd>White enamel, painted Breguet numerals, blued steel pear-shaped hands</dd></div>
+              <div><dt>Movement</dt><dd>6‴ baguette, gilt, cylinder escapement. Wound and set with a key.</dd></div>
+              <div><dt>Size</dt><dd>13.2 × 32.3 × 13.6 mm. Bracelet about 56 mm across inside.</dd></div>
+              <div><dt>Collection</dt><dd>Patek Philippe Museum, Geneva · Inv. P-49</dd></div>
+            </dl>
+          </div>
+
+          <figure class="catalogue-figure">
+            <img src="media/patek-1868-watch.png" width="560" height="896"
+                 alt="A gold bangle wristwatch with a fluted bracelet, scrolled gold mounts, a small white enamel dial, and a black enamel cover set with rose-cut diamonds.">
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── II. The Film ───────────── -->
+    <section id="film" class="section section--paper">
+      <div class="wrap">
+        <p class="kicker"><span>II</span>The Film</p>
+        <div class="section-head">
+          <h2>Gender, status and the work behind a watch</h2>
+          <p class="lead">A short infographic on the Koscowicz watch.</p>
+        </div>
+
+        <figure class="film">
+          <video controls playsinline preload="metadata" poster="media/koscowicz-film-poster.jpg">
+            <source src="media/koscowicz-film.mp4" type="video/mp4">
+            Your browser can’t play this video. <a href="media/koscowicz-film.mp4">Download it instead.</a>
+          </video>
+          <figcaption>
+            <span>The Koscowicz Watch</span>
+            <span>4 min 24 s · with sound</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ───────────── III. The Party (game) ───────────── -->
+    <section id="party" class="section section--dark">
+      <div class="wrap">
+        <p class="kicker"><span>III</span>The Party</p>
+        <div class="section-head">
+          <h2>A dinner party, 1876</h2>
+          <p class="lead">Play as Countess Koscowicz and meet six people on the way in and around the table. Through these interactions you will reveal what is inside the black box of this invention, taking a deep dive into the artifact using the design awareness tactics learned in class. The bar at the top fills as you talk to each of them.</p>
+        </div>
+
+        <div class="game">
+          <div class="game-screen">
+            <iframe id="game" src="game.html" title="The Koscowicz Watch: a playable dinner party" loading="lazy" allow="fullscreen"></iframe>
+          </div>
+          <div class="game-bar">
+            <p class="game-controls">
+              <span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk</span>
+              <span><kbd>E</kbd> or <kbd>Space</kbd> talk</span>
+              <span>Click outside the game to scroll again</span>
+            </p>
+            <button type="button" class="game-full" id="game-full">Full screen</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── IV. What We Learned ───────────── -->
+    <section id="learned" class="section section--paper">
+      <div class="wrap">
+        <p class="kicker"><span>IV</span>What We Learned</p>
+        <div class="essay">
+          <h2>What We Learned</h2>
+          <div class="essay-body">
+            <p class="essay-lead">ARCHLGY 151 changed what we look at when we look at an object. We used to see a finished device. Now we see everything it depends on.</p>
+            <p>The lithic, the pyramid and Edison’s bulb turned out to be systems more than single inventions: labour, bureaucracy, power grids, an appetite for light. The 1868 Patek wristwatch taught us the same lesson from a different angle. Its parts weren’t what made it new. What changed was where the watch was worn and who wore it. A watch moved to a woman’s wrist became a statement of rank as much as a way to tell the time, and that one shift says more about the society that made it than any gear inside it.</p>
+            <p>The same function also meant different things to different people. Checking the time at a glance looked like ornament on a countess in 1868 and like necessity on a soldier in 1916. Once phones took over telling the time, the watch went back to being mostly about class.</p>
+            <p>What we’re taking from the course is a habit of asking questions: what is connected, what is old in the new, who it was made for, and who was left out. We’ve also learned not to trust a perfect origin story or a single designer’s name.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── V. Sources ───────────── -->
+    <section id="sources" class="section section--paper section--rule">
+      <div class="wrap">
+        <p class="kicker"><span>V</span>Sources</p>
+        <div class="section-head">
+          <h2>Sources</h2>
+          <p class="sources-note">Sources for the facts and arguments in the game’s conversations, drawn from the team’s notes. Chicago style.</p>
+        </div>
+
+        <ol class="sources">
+          <li>Antiquarian Horological Society. <a href="https://www.ahsoc.org/blog/taking-the-first-watch/" target="_blank" rel="noopener">“Taking the First Watch.”</a> Antiquarian Horological Society.</li>
+          <li>Boettcher, David. <a href="https://www.vintagewatchstraps.com/cartier.php" target="_blank" rel="noopener">“Cartier.”</a> Vintage Watch Straps.</li>
+          <li>Boettcher, David. <a href="https://vintagewatchstraps.com/wristwatches.php" target="_blank" rel="noopener">“The Evolution of the Wristwatch.”</a> Vintage Watch Straps.</li>
+          <li>Boettcher, David. <a href="https://www.vintagewatchstraps.com/blogluminousdials.php" target="_blank" rel="noopener">“Luminous Dials.”</a> Vintage Watch Straps.</li>
+          <li>Bremer, Fredrika. <a href="https://www.scientificamerican.com/article/bremer-swiss-watchmaking/" target="_blank" rel="noopener">“Swiss Watchmaking: The View from 1861.”</a> <cite>Scientific American</cite>.</li>
+          <li>Cowan, Ruth Schwartz. “Gender and Technological Change.” In <cite>The Social Shaping of Technology</cite>, edited by Donald MacKenzie and Judy Wajcman. Open University Press, 1985.</li>
+          <li>EBSCO Research Starters. <a href="https://www.ebsco.com/research-starters/political-science/veblens-theory-conspicuous-consumption" target="_blank" rel="noopener">“Veblen’s Theory of Conspicuous Consumption.”</a> EBSCO.</li>
+          <li>Gemological Institute of America. <a href="https://www.gia.edu/diamond-history-lore" target="_blank" rel="noopener">“Diamond History and Lore.”</a> GIA.</li>
+          <li>Gemological Institute of America. <a href="https://www.gia.edu/gia-news-research/historical-reading-diamond-fields-south-africa-1868-1893" target="_blank" rel="noopener">“The Diamond Fields of South Africa: Part 1 (1868–1893).”</a> GIA.</li>
+          <li>Holland, Oscar. <a href="https://edition.cnn.com/style/article/patek-philippe-celebrity-popular-culture/index.html" target="_blank" rel="noopener">“Patek Philippe’s Ties with Celebrity and Popular Culture, from Queen Victoria to Cardi B.”</a> CNN, February 3, 2022.</li>
+          <li>IndustriALL Global Union. <a href="https://admin.industriall-union.org/?p=66359" target="_blank" rel="noopener">“Women in Swiss Watch Making.”</a> IndustriALL.</li>
+          <li>Kopytoff, Igor. “The Cultural Biography of Things.” In <cite>The Social Life of Things: Commodities in Cultural Perspective</cite>, edited by Arjun Appadurai. Cambridge University Press, 1986.</li>
+          <li>Patek Philippe. <a href="https://www.patek.com/en/service/our-commitment-to-service/our-commitment-to-service" target="_blank" rel="noopener">“Patek Philippe Servicing.”</a> Patek Philippe.</li>
+          <li>Patek Philippe Magazine. <a href="https://static.patek.com/pdf/ppmagazine/en/PP_Magazine_V4_N11_Style_Substance.pdf" target="_blank" rel="noopener">“Style &amp; Substance.”</a> <cite>Patek Philippe Magazine</cite> 4, no. 11.</li>
+          <li>Patek Philippe Museum. <a href="https://static.patek.com/pdf/others/Patek_Philippe_Museum_Catalog_Preview_Volume_I.pdf" target="_blank" rel="noopener"><cite>Patek Philippe Museum Catalogue</cite></a>. Vol. 1 (preview). Geneva: Patek Philippe Museum.</li>
+          <li>Perman, Stacy. <a href="https://dc.fortune.com/2017/09/24/patek-philippe-luxury-watches-women" target="_blank" rel="noopener">“Why Watch Brands Are Finally Taking Women Seriously.”</a> <cite>Fortune</cite>, September 24, 2017.</li>
+          <li>Pye, David. <cite>The Nature and Art of Workmanship</cite>. Cambridge University Press, 1968.</li>
+          <li>Shanks, Michael. <cite>An Archaeology of Design in Ten Things</cite>. Lecture series, ARCHLGY 151, Stanford University, Fall 2026.</li>
+          <li>SJX Watches. <a href="https://watchesbysjx.com/2020/07/time-consciousness-and-discipline-industrial-revolution.html" target="_blank" rel="noopener">“In-Depth: Time Consciousness and Discipline in the Industrial Revolution.”</a> July 2020.</li>
+          <li>Stuart, Douglas. <a href="http://www.pocketwatchrepair.com/histories/dollar-watch.php" target="_blank" rel="noopener">“History of the Dollar Watch: Low-Cost High-Volume Watch Production in the USA.”</a> PocketWatchRepair.com.</li>
+          <li>TheNorthC. <a href="https://thenorthc.co.uk/blogs/antique-jewellery/antique-pocket-watch-chains" target="_blank" rel="noopener">“Antique Pocket Watch Chain Types: Albert, Guard, Fobs.”</a> TheNorthC.</li>
+          <li>Wikipedia. <a href="https://en.wikipedia.org/wiki/Radium_Girls" target="_blank" rel="noopener">“Radium Girls.”</a></li>
+          <li>Wikipedia. <a href="https://en.wikipedia.org/wiki/Swiss_watchmaking_industry" target="_blank" rel="noopener">“Swiss Watchmaking Industry.”</a></li>
+        </ol>
+
+        <p class="sources-credit"><cite>The Koscowicz Watch</cite>. ARCHLGY 151, Stanford University, Fall 2026. Kevin Zuniga, Jacob Goldberg, Jack Goler and Lisa Katz.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <span>An Experience Through Time · ARCHLGY 151</span>
+      <span>Jacob Goldberg, Jack Goler, Kevin Zuniga &amp; Lisa Katz</span>
+    </div>
+  </footer>
+
+  <script>
+    // Minute ticks for the dial in the header
+    (function () {
+      const svg = document.querySelector('.hero-dial');
+      const ns = 'http://www.w3.org/2000/svg';
+      for (let i = 0; i < 60; i++) {
+        const five = i % 5 === 0;
+        const a = (i / 60) * Math.PI * 2;
+        const r1 = five ? 84 : 90, r2 = 96;
+        const l = document.createElementNS(ns, 'line');
+        l.setAttribute('x1', (Math.sin(a) * r1).toFixed(2));
+        l.setAttribute('y1', (-Math.cos(a) * r1).toFixed(2));
+        l.setAttribute('x2', (Math.sin(a) * r2).toFixed(2));
+        l.setAttribute('y2', (-Math.cos(a) * r2).toFixed(2));
+        l.setAttribute('stroke-width', five ? 1.4 : 0.5);
+        svg.appendChild(l);
+      }
+      const c = document.createElementNS(ns, 'circle');
+      c.setAttribute('r', 99);
+      c.setAttribute('fill', 'none');
+      c.setAttribute('stroke-width', 0.4);
+      svg.appendChild(c);
+    })();
+
+    // Full-screen button for the game
+    document.getElementById('game-full').addEventListener('click', () => {
+      const f = document.getElementById('game');
+      (f.requestFullscreen || f.webkitRequestFullscreen).call(f);
+      f.focus();
+    });
+  </script>
 </body>
 </html>
