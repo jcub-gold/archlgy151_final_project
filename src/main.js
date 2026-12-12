@@ -42,6 +42,49 @@ let hasMoved = false;
 let elapsed = 0;
 let progressShown = 0;
 
+// ── Story flow ──
+// Conversations happen one at a time, in QUEST_ORDER. Only the next
+// person (the one with the thought bubble) can be talked to. While a
+// scripted moment plays (the door opening, the child walking to her
+// seat) nobody can be talked to.
+const door = { closed: true, open: 0 };          // open: 0 → 1 as it swings
+const DOOR_BOX = { x: DOOR_X, y: ROOM_BOTTOM, w: DOOR_W, h: 12 };
+const DOOR_Y_OUTSIDE = ROOM_BOTTOM + 22;        // where the peasant stands to open it
+let scripted = 0;                                  // scripted moments still playing
+const allDone = () => quests.every(q => q.talked);
+function nextQuest() {
+  if (scripted) return null;
+  return quests.find(q => !q.talked) || null;
+}
+
+// Walk an NPC along a list of points once, then call `then`.
+function walkTo(n, points, speed, then) {
+  scripted++;
+  n.route = { points: points.slice(), speed, then };
+}
+
+// What happens when each conversation finishes.
+const AFTER_TALK = {
+  // The peasant hurries to the front door and opens it.
+  peasant(p) {
+    p.solid = false;
+    walkTo(p, [[p.x, DOOR_Y_OUTSIDE], [DOOR_X - 10, DOOR_Y_OUTSIDE]], 40, () => {
+      p.dir = 'up';
+      door.closed = false;
+      p.solid = true;
+    });
+  },
+  // The child walks over to the armchair beside the dinner guest.
+  child(c) {
+    c.solid = false;
+    c.canTurn = false;
+    c.sortY = CHILD_SEAT.y + 4; // drawn in front of the armchair
+    walkTo(c, [[CHILD_SEAT.x + 18, CHILD_SEAT.y], [CHILD_SEAT.x, CHILD_SEAT.y]], 22, () => {
+      c.dir = 'left';
+    });
+  },
+};
+
 // In-game clock: starts at 9:00 pm, one minute passes every 2 seconds.
 function gameMinutes() { return 21 * 60 + Math.floor(elapsed / 2); }
 function timeString() {
@@ -56,13 +99,20 @@ window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
   if (!started) { if (k === 'enter' || k === ' ') start(); return; }
+  if (dialog) {
+    // In a conversation only the arrow keys work: → next, ← back.
+    if (k === 'arrowright') advanceDialog();
+    else if (k === 'arrowleft') backDialog();
+    if (!dialog) keys.clear(); // conversation just ended: don't walk off on the held key
+    return;
+  }
   keys.add(k);
-  if (!e.repeat && (k === 'e' || k === ' ' || k === 'enter')) interact();
+  if (!e.repeat && k === 't') interact();
 });
 window.addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur', () => keys.clear());
 document.getElementById('title').addEventListener('click', start);
-screen.addEventListener('click', () => { if (started) interact(); });
+screen.addEventListener('click', () => { if (started && !dialog) interact(); });
 
 function start() {
   if (started) return;
@@ -73,10 +123,19 @@ function start() {
 const held = (...ks) => ks.some(k => keys.has(k));
 
 // ── Interaction & dialogue ──
+// Distance from the Countess to the closest place you can talk to `it` from.
+function talkDistance(it) {
+  const spots = it.talkSpots || [[it.talkX ?? it.x, it.talkY ?? it.y]];
+  return Math.min(...spots.map(([x, y]) => Math.hypot(player.x - x, player.y - y)));
+}
+
 function findNearest() {
+  // During the story only the next person can be talked to;
+  // once everyone has been met, any of them can be revisited.
+  const candidates = allDone() ? (scripted ? [] : talkables) : [nextQuest()].filter(Boolean);
   let best = null, bestD = Infinity;
-  for (const it of talkables) {
-    const d = Math.hypot(player.x - (it.talkX ?? it.x), player.y - (it.talkY ?? it.y));
+  for (const it of candidates) {
+    const d = talkDistance(it);
     if (d < (it.range || 20) && d < bestD) { best = it; bestD = d; }
   }
   return best;
@@ -96,7 +155,6 @@ function faceToward(n) {
 
 function openDialog(it) {
   dialog = { it, i: 0, chars: 0, page: 0, ...prep(it.lines[0]) };
-  it.talked = true;
   if (it.canTurn) faceToward(it);
   if (it.members) it.members.forEach(faceToward);
 }
@@ -112,9 +170,30 @@ function advanceDialog() {
     if (it.canTurn && !it.path) it.dir = it.prevDir;
     if (it.members) it.members.forEach(m => { m.dir = m.prevDir; });
     dialog = null;
+    const firstTime = !it.talked;
+    it.talked = true;
+    if (firstTime && AFTER_TALK[it.quest]) AFTER_TALK[it.quest](it);
     return;
   }
   Object.assign(dialog, prep(dialog.it.lines[dialog.i]), { chars: 0, page: 0 });
+}
+
+// Step back one box: the previous page of this line, or the last page
+// of the line before. Text you go back to is shown in full at once.
+function canGoBack() {
+  return dialog && (dialog.page > 0 || dialog.i > 0);
+}
+
+function backDialog() {
+  if (!canGoBack()) return;
+  if (dialog.page > 0) {
+    dialog.page--;
+  } else {
+    dialog.i--;
+    Object.assign(dialog, prep(dialog.it.lines[dialog.i]), { page: 0 });
+    dialog.page = dialogPages().length - 1;
+  }
+  dialog.chars = dialogPages()[dialog.page].join(' ').length;
 }
 
 // A line is either a string or { who, text }.
@@ -129,6 +208,7 @@ function prep(line) {
 // ── Movement & collision ──
 function blocked(box, self) {
   for (const r of SOLIDS) if (overlap(box, r)) return true;
+  if (door.open < 0.6 && overlap(box, DOOR_BOX)) return true;
   for (const n of npcs) {
     if (n === self || !n.solid) continue;
     if (overlap(box, feetBox(n.x, n.y))) return true;
@@ -152,6 +232,7 @@ function updatePlayer(dt) {
 }
 
 function updateNpc(n, dt) {
+  if (n.route) return followRoute(n, dt);
   if (!n.path) return;
   const [tx, ty] = n.path[n.pi];
   const dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy);
@@ -163,6 +244,38 @@ function updateNpc(n, dt) {
   n.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
   n.anim += dt;
   n.frame = 1 + (Math.floor(n.anim / 0.2) % 2);
+}
+
+// One-way scripted walk (see walkTo). Walks through the Countess
+// rather than waiting for her, so a scene can never get stuck.
+function followRoute(n, dt) {
+  const r = n.route;
+  const [tx, ty] = r.points[0];
+  const dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy);
+  if (d < 0.5) {
+    n.x = tx; n.y = ty;
+    r.points.shift();
+    if (!r.points.length) {
+      n.route = null;
+      n.frame = 0;
+      if (r.then) r.then();
+      scripted--;
+    }
+    return;
+  }
+  const step = Math.min(d, r.speed * dt);
+  n.x += (dx / d) * step;
+  n.y += (dy / d) * step;
+  n.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+  n.anim += dt;
+  n.frame = 1 + (Math.floor(n.anim / 0.2) % 2);
+}
+
+function updateDoor(dt) {
+  if (door.closed || door.open >= 1) return;
+  if (door.open === 0) scripted++;            // hold the story while it swings
+  door.open = Math.min(1, door.open + dt * 1.8);
+  if (door.open >= 1) scripted--;
 }
 
 function updateCamera(dt, snap) {
@@ -305,6 +418,25 @@ function drawLighting(cx, cy, t) {
   g.restore();
 }
 
+// The front door: two wooden leaves that swing open once the peasant opens it.
+function drawDoor(cx, cy) {
+  if (door.open >= 1) return;
+  const P = painter(g, -cx, -cy);
+  const y = ROOM_BOTTOM - 2, h = 14, half = DOOR_W / 2;
+  const w = Math.max(2, Math.round(half * (1 - door.open)));  // leaves narrow as they swing
+  for (const [x0, side] of [[DOOR_X, 1], [DOOR_X + DOOR_W - w, -1]]) {
+    P.rect(x0, y, w, h, PAL.wood);
+    P.rect(x0, y, w, 1, PAL.woodLight);
+    P.rect(x0, y + h - 1, w, 1, PAL.woodDark);
+    if (w > 6) {
+      strokeRect(P, x0 + 2, y + 2, w - 4, 4, PAL.woodDark);
+      strokeRect(P, x0 + 2, y + 8, w - 4, 4, PAL.woodDark);
+      P.rect(side > 0 ? x0 + w - 3 : x0 + 1, y + 6, 2, 2, PAL.gold); // handle
+    }
+    P.rect(side > 0 ? x0 + w - 1 : x0, y, 1, h, PAL.woodDark);     // the seam
+  }
+}
+
 function renderWorld(t) {
   const cx = Math.round(cam.x), cy = Math.round(cam.y);
   g.drawImage(BACKGROUND, -cx, -cy);
@@ -315,7 +447,8 @@ function renderWorld(t) {
   // depth-sort furniture and people by their bottom edge
   const list = [
     ...OBJECTS.map(o => ({ y: o.sortY, draw: () => o.draw(g, cx, cy, t) })),
-    ...npcs.map(n => ({ y: n.y, draw: () => drawChar(n, cx, cy) })),
+    ...npcs.map(n => ({ y: n.sortY ?? n.y, draw: () => drawChar(n, cx, cy) })),
+    { y: ROOM_BOTTOM + 12, draw: () => drawDoor(cx, cy) },
     { y: player.y, draw: () => drawChar(player, cx, cy) },
   ].sort((a, b) => a.y - b.y);
   list.forEach(d => d.draw());
@@ -337,12 +470,12 @@ function renderWorld(t) {
   sparkle(Math.round(rapper.x) + wrist[0] - cx, Math.round(rapper.y) + wrist[1] - cy, t, 0.7);
   if (rapper.dir === 'down') sparkle(Math.round(rapper.x) - 1 - cx, Math.round(rapper.y) - 10 - cy, t, 1.2);
 
-  // speech bubbles over the six people you haven't met yet
-  const bob = Math.floor(t * 3) % 2;
-  for (const it of quests) {
-    if (it.talked) continue;
+  // a thought bubble over the one person you can talk to next
+  const it = nextQuest();
+  if (it) {
+    const bob = Math.floor(t * 3) % 2;
     const bx = it.tagX ?? it.x, by = it.members ? it.tagY + 6 : it.y - (it.bubbleY ?? 36);
-    g.drawImage(SPR.bubble, Math.round(bx) - 5 - cx, Math.round(by) - bob - cy);
+    g.drawImage(SPR.bubble, Math.round(bx) - 6 - cx, Math.round(by) - 4 - bob - cy);
   }
 }
 
@@ -371,9 +504,40 @@ function drawTag(text, sx, sy, showKey) {
     const kx = x + w + Z * 3, ks = Z * 9;
     pixelBox(kx, y, ks, ks, '#f4e6c8');
     sg.fillStyle = '#3a2016';
-    sg.fillText('E', kx + ks / 2, y + ks / 2 + Z * 0.5);
+    sg.fillText('T', kx + ks / 2, y + ks / 2 + Z * 0.5);
   }
   return w;
+}
+
+// "◀ back   next ▶" tag at the top right of the dialogue box. The arrows
+// are drawn as pixel triangles so they look the same in every font.
+function drawNavHint(right, bottom) {
+  sg.font = `600 ${Math.round(Z * 5.5)}px ${FONT}`;
+  const back = canGoBack();
+  const tri = Z * 3, gap = Z * 2.5, mid = Z * 7, pad = Z * 4;
+  const bw = sg.measureText('back').width, nw = sg.measureText('next').width;
+  const inner = (back ? tri + gap + bw + mid : 0) + nw + gap + tri;
+  const w = Math.round(inner + pad * 2), h = Z * 9;
+  const x = Math.round(right - w), y = Math.round(bottom - h), cy = y + h / 2;
+  pixelBox(x, y, w, h, '#c98f5a');
+  sg.fillStyle = '#e6b884'; sg.fillRect(x, y, w, Z);
+  sg.fillStyle = '#9c6436'; sg.fillRect(x, y + h - Z, w, Z);
+  sg.fillStyle = '#3a2016';
+  sg.textAlign = 'left';
+  sg.textBaseline = 'middle';
+  const arrow = (ax, pointsRight) => {
+    for (let i = 0; i < 3; i++) {
+      const col = pointsRight ? 2 - i : i; // the tip is one pixel tall
+      sg.fillRect(ax + i * Z, Math.round(cy - (col + 0.5) * Z), Z, (col * 2 + 1) * Z);
+    }
+  };
+  let cx = x + pad;
+  if (back) {
+    arrow(cx, false); cx += tri + gap;
+    sg.fillText('back', cx, cy + Z * 0.5); cx += bw + mid;
+  }
+  sg.fillText('next', cx, cy + Z * 0.5); cx += nw + gap;
+  arrow(cx, true);
 }
 
 function wrap(text, maxW) {
@@ -389,7 +553,7 @@ function wrap(text, maxW) {
   return lines;
 }
 
-// Long lines are split into pages of DIALOG_ROWS rows; E / Space turns the page.
+// Long lines are split into pages of DIALOG_ROWS rows; the → key turns the page.
 const DIALOG_ROWS = 4;
 
 function dialogBox() {
@@ -435,6 +599,8 @@ function drawDialog(t) {
   const name = dialog.who || dialog.it.name;
   sg.font = `600 ${Math.round(Z * 5.5)}px ${FONT}`;
   drawTag(name, x + Z * 8 + (sg.measureText(name).width + Z * 8) / 2, y + Z * 3, false);
+
+  drawNavHint(x + bw - Z * 8, y + Z * 3);
 
   if (dialog.chars >= pageText.length && Math.floor(t * 2.5) % 2 === 0) {
     sg.fillStyle = '#a5741c';
@@ -504,7 +670,7 @@ function renderUI(t, dt) {
   if (dialog) drawDialog(t);
 
   if (!hasMoved && !dialog) {
-    const msg = 'Arrows / WASD to walk · E to talk';
+    const msg = 'Arrows / WASD to walk · T to talk';
     sg.font = `${Math.round(Z * 5)}px ${FONT}`;
     sg.textAlign = 'right';
     sg.textBaseline = 'bottom';
@@ -525,6 +691,7 @@ function frame(now) {
 
   updatePlayer(dt);
   if (!dialog) npcs.forEach(n => updateNpc(n, dt));
+  updateDoor(dt);
   updateCamera(dt, t < 0.1);
   nearest = started && !dialog ? findNearest() : null;
   if (dialog) {
